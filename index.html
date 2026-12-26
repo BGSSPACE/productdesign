@@ -167,5 +167,35 @@ sw.onclick=e=>{const b=e.target.dataset.b;if(!b)return;brand=b;[...sw.children].
 d1.onchange=d2.onchange=()=>go(page);
 go('summary');
 </script>
+<script>
+(()=>{
+const TARIF=50000; // contoh komisi per pelanggan active
+
+const m=MENU.find(x=>x.id=='sahabat');
+m.id='sah';
+m.kids=[['sahtime','Timeline'],['sahabat','Performance']];
+
+PG.sahtime=()=>`<div class="card"><h3>Timeline</h3><p class="lg">Konten timeline menyusul.</p></div>`;
+
+PG.sahabat=()=>{
+ const d=fun('sahabat'),cap=Math.round(128*bk()),ang=cap*11;
+ const act=Math.round(d.act),sudah=Math.round(act*.65)*TARIF,akan=act*TARIF-sudah;
+ const rp=n=>'Rp'+F(n);
+ const W=[.28,.24,.20,.16,.12];
+ const split=total=>{const t=Math.round(total);let c=0,prev=0;
+  return W.map((w,i)=>{c+=w;const now=i==W.length-1?t:Math.round(t*c),v=now-prev;prev=now;return v})};
+ const tot=[ang,cap,d.reg,d.pay,d.act],kolom=tot.map(split);
+ const rows=W.map((_,i)=>['Batch '+(i+1),...kolom.map(k=>F(k[i]))]);
+ rows.push(['<b>Total</b>',...tot.map(v=>'<b>'+F(v)+'</b>')]);
+
+ return `<div class="grid">${kpi('Total captain',F(cap),'captain aktif')}${kpi('Total anggota',F(ang),F(ang/cap)+' anggota / captain','b')}${kpi('Registrasi',F(d.reg),'')}${kpi('Payment',F(d.pay),P(d.pay/d.reg),'g')}${kpi('Active',F(d.act),P(d.act/d.pay),'b')}${kpi('Komisi akan dibayarkan',rp(akan),F(akan/TARIF)+' pelanggan active','a')}${kpi('Komisi sudah dibayarkan',rp(sudah),F(sudah/TARIF)+' pelanggan active','g')}</div>
+<div class="card" style="margin-bottom:14px"><h3>Performance per batch</h3>${tbl(['Batch','Jumlah anggota','Jumlah captain','Total registrasi','Total payment','Total active'],rows)}</div>
+<div style="margin-bottom:14px">${STAT(d)}</div>
+<div class="card"><h3>Per kota</h3>${tbl(['Kota','Captain','Anggota','Registrasi','Payment','Active'],byRegion('sahabat',(n,r,p,a,c,x)=>[n,F(cap*x),F(ang*x),F(r),F(p),F(a)]))}</div>`;
+};
+
+go(page);
+})();
+</script>
 </body>
 </html>
